@@ -1,0 +1,25 @@
+BookExpert RAG System — Frequently Asked Questions
+
+Q: What is Retrieval-Augmented Generation (RAG)?
+A: RAG is a technique that combines a retrieval system (vector database) with a generative language model. Instead of relying solely on the model's training data, RAG fetches relevant passages from your own documents and injects them as context into the prompt. This ensures answers are grounded in your specific knowledge base rather than general internet knowledge.
+
+Q: What file formats does BookExpert support?
+A: BookExpert currently supports PDF (.pdf), Microsoft Word (.docx), and plain text (.txt) files. Place your documents in the ./data directory and run the ingest pipeline to index them.
+
+Q: How does chunking work?
+A: Long documents are split into overlapping text segments called chunks. The default chunk size is 1,000 characters with a 200-character overlap. The overlap ensures that information near a chunk boundary isn't lost. Chunks are then converted into vector embeddings for semantic similarity search.
+
+Q: What embedding model is used?
+A: BookExpert uses Google's text-embedding-004 model to convert text into 768-dimensional dense vectors. The same model is used for both document indexing and query embedding, ensuring consistent semantic space.
+
+Q: How is hallucination prevented?
+A: The system prompt explicitly instructs the Gemini model to answer ONLY from the provided context chunks. If the retrieved chunks don't contain the answer, the model is instructed to say so rather than fabricate an answer.
+
+Q: How do I add new documents?
+A: Copy the new files into the ./data folder and re-run `python -m src.ingest`. This will rebuild the vector database with all documents, including the new ones.
+
+Q: What is the difference between ingest.py and query.py?
+A: ingest.py is a one-time setup script that reads documents, creates embeddings, and saves them to ChromaDB on disk. query.py is the runtime module that loads the pre-built database and handles user questions. This separation means you only pay the embedding cost once.
+
+Q: Can I use a different LLM?
+A: Yes. In src/config.py, change GENERATION_MODEL to any Gemini model you have access to. The architecture is modular, so you could also swap out the Gemini client in query.py for another provider (OpenAI, Anthropic, etc.) with minimal changes.
